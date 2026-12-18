@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="interactive obstacle navigation.vcxproj" Id="40886f33-36b3-4631-81a2-02e71571889e" />
+</Solution>

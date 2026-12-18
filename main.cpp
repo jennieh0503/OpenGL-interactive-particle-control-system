@@ -16,7 +16,7 @@
 #define DRAG 0.6f //drag coefficient for air resistance
 #define MOVE_FORCE 3.0f //force applied when interacting using input
 #define MAX_ENERGY 15.0f //maximum energy for input
-#define ENERGY_DRAIN 10.0f //rate at which energy drains when applying input
+#define ENERGY_DRAIN 5.0f //rate at which energy drains when applying input
 #define ENERGY_RECOVERY 5.0f //rate at which energy recovers when not applying input
 
 #define OBS_MIN_STEP 0.2f //minimum distance between obstacles
@@ -151,7 +151,7 @@ int main() {
 		
 
 		//generate new obstacles as the camera moves down
-		maxStep = OBS_MAX_STEP - (OBS_MAX_STEP - OBS_MIN_STEP) * (timeAlive / 60.0f);  //gradually increase difficulty by reducing max step over time, down to a minimum of OBS_MIN_STEP
+		maxStep = std::max(OBS_MAX_STEP - (OBS_MAX_STEP - OBS_MIN_STEP) * (timeAlive / 60.0f), OBS_MIN_STEP);  //gradually increase difficulty by reducing max step over time, down to a minimum of OBS_MIN_STEP
 		while (nextObsY > c.Y - OBS_CAMERA_THRESHOLD) {
 			obstacles.push_back(generateObstacle(nextObsY));
 			nextObsY -= randomFloat(OBS_MIN_STEP, maxStep);
@@ -488,10 +488,7 @@ void applyInput(GLFWwindow* window, particle& p, float* inputEnergy, float delta
 		*inputEnergy -= ENERGY_DRAIN * deltaTime;
 		p.force.x -= MOVE_FORCE * scale * scale;
 	}
-	else {
-		*inputEnergy += ENERGY_RECOVERY * deltaTime;  //recover energy when not applying input
-	}
-	if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS || glfwGetKey(window, GLFW_KEY_RIGHT) == GLFW_PRESS) {
+	else if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS || glfwGetKey(window, GLFW_KEY_RIGHT) == GLFW_PRESS) {
 		*inputEnergy -= ENERGY_DRAIN * deltaTime;
 		p.force.x += MOVE_FORCE * scale * scale;
 	}
