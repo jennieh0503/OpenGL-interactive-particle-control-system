@@ -4,6 +4,9 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
+#include "imgui.h"
+#include "imgui_impl_glfw.h"
+#include "imgui_impl_opengl3.h"
 #include "shaderClass.h"
 
 #define NUM_POINTS_IN_CIRCLE 32
@@ -16,7 +19,7 @@
 #define DRAG 0.6f //drag coefficient for air resistance
 #define MOVE_FORCE 3.0f //force applied when interacting using input
 #define MAX_ENERGY 15.0f //maximum energy for input
-#define ENERGY_DRAIN 5.0f //rate at which energy drains when applying input
+#define ENERGY_DRAIN 7.0f //rate at which energy drains when applying input
 #define ENERGY_RECOVERY 5.0f //rate at which energy recovers when not applying input
 
 #define OBS_MIN_STEP 0.2f //minimum distance between obstacles
@@ -95,6 +98,13 @@ int main() {
 	//the function requires coordinates for bottom left corner and top left corner of the interested area
 	//In this experiment I used the entire window
 	glViewport(0, 0, 1000, 1000);
+
+	//initialize imgui
+	ImGui::CreateContext();
+	ImGuiIO& io = ImGui::GetIO();
+	ImGui::StyleColorsDark();
+	ImGui_ImplGlfw_InitForOpenGL(window, true);
+	ImGui_ImplOpenGL3_Init("#version 330");
 
 	//initializing shape with buffers and shaders, sending data to gpu to avoid repeated work conuming time
 	Mesh m = initializeShape();
@@ -202,6 +212,34 @@ int main() {
 
 		draw(window, m, mObs, p, obstacles);
 
+		//imgui energy showcase
+		ImGui_ImplOpenGL3_NewFrame();
+		ImGui_ImplGlfw_NewFrame();
+		ImGui::NewFrame();
+
+		ImGui::SetNextWindowPos(ImVec2(20, 20), ImGuiCond_Always);
+		ImGui::SetNextWindowSize(ImVec2(200, 25), ImGuiCond_Always);
+		ImGui::Begin("Available Energy");
+		ImGui::ProgressBar(inputEnergy / MAX_ENERGY, ImVec2(-1.0f, 25.0f));
+		ImGui::End();
+
+		ImGui::SetNextWindowPos(ImVec2(20, 65), ImGuiCond_Always);
+		ImGui::SetNextWindowSize(ImVec2(200, 25), ImGuiCond_Always);
+		ImGui::Begin("Kinetic Energy");
+		ImGui::ProgressBar(energy/(0.5 * p.mass * TERMINAL_VELOCITY*TERMINAL_VELOCITY), ImVec2(-1.0f, 25.0f));
+		ImGui::End();
+
+		ImGui::SetNextWindowPos(ImVec2(20, 110), ImGuiCond_Always);
+		ImGui::SetNextWindowSize(ImVec2(200, 25), ImGuiCond_Always);
+		ImGui::Begin("Idle Time");
+		ImGui::ProgressBar(lowEnergyTime / T_MAX, ImVec2(-1.0f, 25.0f));
+		ImGui::End();
+
+		ImGui::Render();
+		ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+
+		glfwSwapBuffers(window);
+
 		glfwPollEvents();
 	}
 
@@ -213,6 +251,11 @@ int main() {
 	glDeleteVertexArrays(1, &mObs.VAO);
 	glDeleteBuffers(1, &mObs.VBO);
 	glDeleteProgram(mObs.shaderProg);
+
+	ImGui_ImplOpenGL3_Shutdown();
+	ImGui_ImplGlfw_Shutdown();
+	ImGui::DestroyContext();
+
 	glfwDestroyWindow(window);
 	glfwTerminate();
 	return 0;
@@ -352,8 +395,6 @@ void draw(GLFWwindow* window, Mesh m, Mesh mObs, particle& p, std::vector<obstac
 		glDrawArrays(GL_TRIANGLES, 0, 6);
 	}
 
-	
-	glfwSwapBuffers(window);
 }
 
 
